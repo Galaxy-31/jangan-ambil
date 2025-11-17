@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TOKO TASIK 3</title>
+
+  <!-- Libs -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#eef1f7;
+      --card:rgba(255,255,255,0.66);
+      --glass:blur(10px);
+      --primary:#726bff;
+      --secondary:#a99dff;
+      --accent:#59c9a5;
+      --text:#222;
+      --muted:#7b7b8a;
+      --danger:#ff4d4d;
+      --shadow:0 12px 40px rgba(16,18,24,0.08);
+      --radius:14px;
+    }
+    body.dark{
+      --bg:#0f1117;
+      --card:rgba(20,20,30,0.6);
+      --text:#e6e6e6;
+      --muted:#b0b0b8;
+      --primary:#8a7dff;
+      --secondary:#b6aaff;
+      --accent:#5fd6b0;
+      --danger:#ff5050;
+      --shadow:0 20px 60px rgba(0,0,0,0.6);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;padding:28px;background:var(--bg);font-family:"Poppins",system-ui,Arial;color:var(--text);
+      -webkit-font-smoothing:antialiased;transition:background .3s,color .3s;
+    }
+
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--secondary));display:grid;place-items:center;color:#fff;font-weight:800;transform:rotate(-6deg);box-shadow:0 12px 30px rgba(114,107,255,0.12)}
+    h1{margin:0;font-size:18px}
+    .subtitle{font-size:13px;color:var(--muted)}
+
+    .actions{display:flex;gap:10px;align-items:center}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;border:0;background:linear-gradient(90deg,var(--primary),var(--secondary));color:#fff;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(114,107,255,0.12);transition:transform .14s}
+    .btn:active{transform:translateY(1px)}
+    .btn-ghost{padding:9px 12px;border-radius:10px;background:transparent;border:1px solid rgba(0,0,0,0.06);cursor:pointer}
+    .btn-danger{background:linear-gradient(90deg,var(--danger),#ff3b3b);color:#fff}
+
+    .layout{display:grid;grid-template-columns:1fr 420px;gap:20px}
+    @media(max-width:980px){.layout{grid-template-columns:1fr}}
+
+    .card{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);backdrop-filter:var(--glass);transition:transform .18s}
+    .card:hover{transform:translateY(-6px)}
+
+    .controls{display:flex;gap:10px;align-items:center}
+    input[type="search"], input[type="text"], input[type="number"]{padding:10px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);background:transparent;width:100%}
+    .products{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:12px}
+    .product{padding:10px;border-radius:10px;border:1px solid rgba(0,0,0,0.04);background:linear-gradient(180deg,rgba(255,255,255,0.03),transparent);transition:transform .16s;display:flex;flex-direction:column;gap:8px}
+    .product:hover{transform:translateY(-8px);box-shadow:0 30px 60px rgba(10,12,20,0.06)}
+    .product img{width:100%;height:110px;object-fit:cover;border-radius:8px}
+    .meta{display:flex;flex-direction:column;gap:6px}
+    .name{font-weight:700}
+    .price{color:var(--primary);font-weight:800}
+
+    .table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+    .table th,.table td{padding:8px 6px;border-bottom:1px dashed rgba(0,0,0,0.04)}
+    .muted{color:var(--muted);font-size:13px}
+
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);z-index:90;padding:20px}
+    .modal.show{display:flex}
+    .modal-card{width:480px;max-width:98%;background:var(--card);border-radius:12px;padding:14px;box-shadow:var(--shadow);backdrop-filter:var(--glass)}
+    .img-preview{display:none;width:100%;height:110px;object-fit:cover;border-radius:8px;margin-top:8px;border:1px solid rgba(0,0,0,0.06)}
+
+    footer{margin-top:24px;color:var(--muted);font-size:13px}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">KM</div>
+    <div>
+      <h1>TOKO TASIK 3</h1>
+      <div class="subtitle">Dev 3.1</div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button id="themeToggle" class="btn-ghost">🌙 Mode</button>
+    <button id="resetData" class="btn-ghost" title="Hapus semua data lokal">Reset</button>
+    <button id="btnAddProduct" class="btn">+ Produk</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- LEFT -->
+  <section>
+    <div class="card">
+      <div class="controls">
+        <input id="search" type="search" placeholder="Cari produk..." autocomplete="off" />
+      </div>
+
+      <div id="products" class="products" aria-live="polite"></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0">Keranjang 🛒 <span id="cartCount" class="muted">(0)</span></h3>
+        <div class="muted">Klik "Tambah" pada produk</div>
+      </div>
+
+      <table class="table" aria-describedby="grandTotalLabel">
+        <thead><tr><th>Produk</th><th style="width:90px">Qty</th><th class="muted" style="text-align:right">Harga</th><th class="muted" style="text-align:right">Sub</th><th></th></tr></thead>
+        <tbody id="cartList"></tbody>
+      </table>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+        <div class="muted">Total</div>
+        <div id="grandTotal" style="font-weight:800">Rp 0</div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:12px;align-items:center">
+        <input id="payment" placeholder="Bayar (Rp)" />
+        <button id="btnCheckout" class="btn">Checkout</button>
+      </div>
+
+      <div style="text-align:right;margin-top:8px" class="muted">Kembalian: <span id="change">Rp 0</span></div>
+    </div>
+  </section>
+
+  <!-- RIGHT -->
+  <aside>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0">Grafik Penjualan</h3>
+        <div id="chartSummary" class="muted">—</div>
+      </div>
+      <canvas id="salesChart" height="160" style="margin-top:10px"></canvas>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0">Riwayat</h3>
+        <div id="historyCount" class="muted">0 transaksi</div>
+      </div>
+      <div id="historyList" style="max-height:320px;overflow:auto;margin-top:10px"></div>
+    </div>
+  </aside>
+</main>
+
+<!-- Modal: Add Product (only modal) -->
+<div id="modalAdd" class="modal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalAddTitle">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 id="modalAddTitle" style="margin:0">Tambah Produk</h3>
+      <button id="closeAdd" class="btn-ghost" aria-label="Tutup">✕</button>
+    </div>
+
+    <div style="margin-top:12px">
+      <label class="muted">Nama produk</label>
+      <input id="p_name" type="text" placeholder="Contoh: Susu Kental" />
+
+      <label class="muted" style="margin-top:8px;display:block">Harga (angka)</label>
+      <input id="p_price" type="number" placeholder="10000" />
+
+      <label class="muted" style="margin-top:8px;display:block">Foto (opsional)</label>
+      <input id="p_image_file" type="file" accept="image/*" />
+      <img id="p_image_preview" class="img-preview" alt="preview" />
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+        <button id="saveProductBtn" class="btn">Simpan</button>
+        <button id="cancelProductBtn" class="btn-ghost">Batal</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Tip: data disimpan di LocalStorage browser. Gunakan tombol Reset untuk kosongkan.
+</footer>
+
+<script>
+/* Utilities */
+const $ = id => document.getElementById(id);
+const uid = () => Math.random().toString(36).slice(2,9);
+const numberOnly = s => Number(String(s||'').replace(/\D/g,'')) || 0;
+const currency = v => 'Rp ' + numberOnly(v).toLocaleString('id-ID');
+
+const LS_KEYS = { products:'kasir_products_v3', history:'kasir_history_v3', cart:'kasir_cart_v3', theme:'kasir_theme_v3' };
+const saveLS = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+const loadLS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch(e) { return d } };
+
+/* State */
+let products = loadLS(LS_KEYS.products, []);
+let history = loadLS(LS_KEYS.history, []);
+let cart = loadLS(LS_KEYS.cart, []);
+
+/* Safe escape */
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* Render products */
+function renderProducts(q=''){
+  const out = $('products');
+  if(!products.length){
+    out.innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted);">Belum ada produk — klik <strong>+ Produk</strong></div>`;
+    return;
+  }
+  const list = products.filter(p => p.name.toLowerCase().includes(String(q||'').toLowerCase()));
+  out.innerHTML = list.map(p => `
+    <div class="product" data-id="${p.id}">
+      <img src="${p.image || 'https://via.placeholder.com/400x300?text=No+Image'}" alt="${escapeHtml(p.name)}">
+      <div class="meta">
+        <div class="name">${escapeHtml(p.name)}</div>
+        <div class="price">${currency(p.price)}</div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn btn-add" data-id="${p.id}">Tambah</button>
+          <button class="btn-ghost btn-delete" data-id="${p.id}">Hapus</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* Render cart */
+function renderCart(){
+  const tbody = $('cartList');
+  if(!cart.length){ tbody.innerHTML = `<tr><td colspan="5" style="padding:12px;color:var(--muted)">Keranjang kosong</td></tr>`; $('grandTotal').textContent = currency(0); $('cartCount').textContent='(0)'; $('change').textContent = currency(0); saveLS(LS_KEYS.cart, cart); return; }
+  let total = 0;
+  tbody.innerHTML = cart.map((c,i) => {
+    const sub = c.price * c.qty; total += sub;
+    return `<tr>
+      <td>${escapeHtml(c.name)}</td>
+      <td style="text-align:center"><input type="number" min="1" value="${c.qty}" data-idx="${i}" class="qty-input" style="width:70px;padding:6px;border-radius:8px"></td>
+      <td style="text-align:right">${currency(c.price)}</td>
+      <td style="text-align:right">${currency(sub)}</td>
+      <td style="text-align:center"><button class="btn-ghost btn-remove" data-idx="${i}">X</button></td>
+    </tr>`;
+  }).join('');
+  $('grandTotal').textContent = currency(total);
+  $('cartCount').textContent = `(${cart.reduce((a,b)=>a+b.qty,0)})`;
+  const pay = numberOnly($('payment').value);
+  $('change').textContent = currency(Math.max(0, pay - total));
+  saveLS(LS_KEYS.cart, cart);
+}
+
+/* Render history */
+function renderHistory(){
+  const wrap = $('historyList');
+  if(!history.length){ wrap.innerHTML = `<div style="padding:12px;color:var(--muted)">Belum ada transaksi</div>`; $('historyCount').textContent='0 transaksi'; return; }
+  wrap.innerHTML = history.map(h => `
+    <div style="padding:8px 6px;border-bottom:1px solid rgba(0,0,0,0.04)">
+      <div style="font-size:13px;color:var(--muted)">${new Date(h.dateISO).toLocaleString('id-ID')}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+        <div style="font-weight:700">${currency(h.total)}</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-ghost btn-view" data-id="${h.id}">Lihat</button>
+          <button class="btn-ghost btn-print" data-id="${h.id}">Cetak</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  $('historyCount').textContent = `${history.length} transaksi`;
+}
+
+/* Add product modal handlers */
+function openAddModal(){ $('modalAdd').classList.add('show'); $('modalAdd').setAttribute('aria-hidden','false'); }
+function closeAddModal(){ $('modalAdd').classList.remove('show'); $('modalAdd').setAttribute('aria-hidden','true'); clearAddForm(); }
+function clearAddForm(){ $('p_name').value=''; $('p_price').value=''; $('p_image_file').value=''; $('p_image_preview').style.display='none'; $('p_image_preview').src=''; }
+
+/* Image preview */
+$('p_image_file').addEventListener && $('p_image_file').addEventListener('change', function(){
+  const f = this.files && this.files[0]; if(!f){ $('p_image_preview').style.display='none'; return; }
+  if(!f.type.startsWith('image/')) return Swal.fire({icon:'error',title:'File harus berupa gambar'});
+  if(f.size > 2*1024*1024) return Swal.fire({icon:'error',title:'Ukuran maksimal 2 MB'});
+  const reader = new FileReader();
+  reader.onload = ()=>{ $('p_image_preview').src = reader.result; $('p_image_preview').style.display = 'block'; };
+  reader.readAsDataURL(f);
+});
+
+/* Save product */
+$('saveProductBtn').addEventListener('click', ()=>{
+  const name = $('p_name').value.trim(); const price = numberOnly($('p_price').value); const image = $('p_image_preview').src || '';
+  if(!name || !price) return Swal.fire({icon:'error',title:'Nama & harga wajib'});
+  products.unshift({ id: uid(), name, price, image });
+  saveLS(LS_KEYS.products, products);
+  renderProducts($('search').value);
+  closeAddModal();
+  Swal.fire({icon:'success',title:'Produk ditambahkan'});
+});
+
+/* Wire up modal buttons */
+$('btnAddProduct').addEventListener('click', openAddModal);
+$('closeAdd').addEventListener('click', closeAddModal);
+$('cancelProductBtn').addEventListener('click', closeAddModal);
+
+/* Product actions (delegated) */
+$('products').addEventListener('click', (e)=>{
+  const addBtn = e.target.closest('.btn-add');
+  if(addBtn){ const id = addBtn.dataset.id; addToCart(id); return; }
+  const delBtn = e.target.closest('.btn-delete');
+  if(delBtn){ const id = delBtn.dataset.id; deleteProduct(id); return; }
+});
+
+/* Add to cart */
+function addToCart(id){
+  const p = products.find(x=>x.id===id); if(!p) return Swal.fire({icon:'error',title:'Produk tidak ada'});
+  const found = cart.find(c=>c.id===id);
+  if(found) found.qty++;
+  else cart.push({ id:p.id, name:p.name, price:p.price, qty:1 });
+  saveLS(LS_KEYS.cart, cart); renderCart();
+}
+
+/* Delete product */
+function deleteProduct(id){
+  const p = products.find(x=>x.id===id); if(!p) return;
+  Swal.fire({title:'Hapus produk?',html:`Produk <b>${escapeHtml(p.name)}</b> akan dihapus.`,icon:'warning',showCancelButton:true,confirmButtonText:'Hapus'}).then(res=>{
+    if(res.isConfirmed){
+      products = products.filter(x=>x.id!==id);
+      cart = cart.filter(c=>c.id!==id);
+      saveLS(LS_KEYS.products, products);
+      saveLS(LS_KEYS.cart, cart);
+      renderProducts($('search').value); renderCart();
+      Swal.fire({icon:'success',title:'Produk dihapus'});
+    }
+  });
+}
+
+/* Cart inputs (delegated) */
+document.addEventListener('input', (e)=>{
+  if(e.target.matches('.qty-input')){
+    const idx = Number(e.target.dataset.idx || -1);
+    if(idx>=0){ cart[idx].qty = Math.max(1, numberOnly(e.target.value)); saveLS(LS_KEYS.cart, cart); renderCart(); }
+  }
+});
+
+/* Remove from cart (delegated) */
+document.addEventListener('click', (e)=>{
+  const rm = e.target.closest('.btn-remove');
+  if(rm){ const idx = Number(rm.dataset.idx); if(!isNaN(idx)){ cart.splice(idx,1); saveLS(LS_KEYS.cart,cart); renderCart(); } }
+});
+
+/* Checkout */
+$('btnCheckout').addEventListener('click', ()=>{
+  if(!cart.length) return Swal.fire({icon:'info',title:'Keranjang kosong'});
+  const total = cart.reduce((a,b)=>a+b.price*b.qty,0); const pay = numberOnly($('payment').value);
+  if(pay < total) return Swal.fire({icon:'error',title:'Uang kurang'});
+  const rec = { id: uid(), dateISO: new Date().toISOString(), items: JSON.parse(JSON.stringify(cart)), total };
+  history.unshift(rec); saveLS(LS_KEYS.history, history);
+  cart = []; saveLS(LS_KEYS.cart, cart);
+  $('payment').value=''; renderCart(); renderHistory(); updateChart();
+  Swal.fire({icon:'success',title:'Transaksi berhasil'});
+});
+
+/* Receipt & print (delegated from history buttons) */
+$('historyList').addEventListener('click', (e)=>{
+  const v = e.target.closest('.btn-view'); if(v){ const id = v.dataset.id; showReceipt(id); return; }
+  const p = e.target.closest('.btn-print'); if(p){ const id = p.dataset.id; reprint(id); return; }
+});
+
+/* showReceipt */
+function showReceipt(id){
+  const rec = history.find(h=>h.id===id); if(!rec) return;
+  let body = ''; rec.items.forEach(it=> body += `<div style="display:flex;justify-content:space-between;margin:6px 0"><div>${escapeHtml(it.name)} x${it.qty}</div><div>${currency(it.price*it.qty)}</div></div>`);
+  Swal.fire({title:'Struk',html:`<div style="max-height:360px;overflow:auto;text-align:left">${body}<hr style="margin-top:8px"><div style="text-align:right;font-weight:700">Total: ${currency(rec.total)}</div></div>`,width:420});
+}
+function reprint(id){
+  const rec = history.find(h=>h.id===id); if(!rec) return;
+  let html = `<pre style="font-family:monospace">STRUK\n${new Date(rec.dateISO).toLocaleString('id-ID')}\n\n`;
+  rec.items.forEach(it=> html += `${it.name} x${it.qty} ${currency(it.price*it.qty)}\n`);
+  html += `\nTOTAL: ${currency(rec.total)}\n</pre>`;
+  const w = window.open('','_blank','width=420,height=640'); w.document.write(`<html><body>${html}</body></html>`); w.document.close();
+}
+
+/* Chart */
+let chart;
+function initChart(){
+  const ctx = $('salesChart').getContext('2d');
+  const color = getComputedStyle(document.body).getPropertyValue('--primary').trim() || '#726bff';
+  chart = new Chart(ctx, { type:'line', data:{ labels:[], datasets:[{ label:'Penjualan', data:[], borderColor:color, backgroundColor:color+'33', fill:true, tension:0.35 }] }, options:{ plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}} } });
+}
+function updateChart(){
+  if(!chart) return;
+  const map = {}; history.forEach(h=>{ const d = h.dateISO.slice(0,10); map[d] = (map[d]||0) + h.total; });
+  const keys = Object.keys(map).sort();
+  chart.data.labels = keys.map(k => new Date(k).toLocaleDateString('id-ID'));
+  chart.data.datasets[0].data = keys.map(k => map[k]);
+  chart.update();
+  $('chartSummary').textContent = `${history.length} transaksi • ${currency(history.reduce((a,b)=>a+b.total,0))}`;
+}
+
+/* Search & payment formatting */
+$('search').addEventListener('input', e => renderProducts(e.target.value));
+$('payment').addEventListener('input', ()=>{ const raw = $('payment').value.replace(/\D/g,''); $('payment').value = raw ? Number(raw).toLocaleString('id-ID') : ''; renderCart(); });
+
+/* Theme toggle */
+$('themeToggle').addEventListener('click', ()=>{
+  const dark = document.body.classList.toggle('dark');
+  saveLS(LS_KEYS.theme, dark ? 'dark' : 'light');
+  $('themeToggle').textContent = dark ? '☀️ Light' : '🌙 Mode';
+});
+
+/* Reset data */
+$('resetData').addEventListener('click', ()=>{
+  Swal.fire({title:'Hapus semua data lokal?',icon:'warning',showCancelButton:true}).then(r=>{
+    if(r.isConfirmed){ localStorage.removeItem(LS_KEYS.products); localStorage.removeItem(LS_KEYS.history); localStorage.removeItem(LS_KEYS.cart); localStorage.removeItem(LS_KEYS.theme); products=[]; history=[]; cart=[]; renderProducts(); renderCart(); renderHistory(); updateChart(); Swal.fire('Data direset'); }
+  });
+});
+
+/* Boot */
+function boot(){
+  const theme = loadLS(LS_KEYS.theme, null); if(theme==='dark'){ document.body.classList.add('dark'); $('themeToggle').textContent='☀️ Light' }
+  renderProducts(); renderCart(); renderHistory(); initChart(); updateChart();
+}
+boot();
+
+/* Expose for dev console if needed */
+window._state = { products, cart, history, reload: ()=>{ products = loadLS(LS_KEYS.products,[]); history = loadLS(LS_KEYS.history,[]); cart = loadLS(LS_KEYS.cart,[]); renderProducts(); renderCart(); renderHistory(); updateChart(); } };
+</script>
+</body>
+</html>
